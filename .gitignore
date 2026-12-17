@@ -1,0 +1,4 @@
+db/practice.db
+db/practice.db-journal
+__pycache__/
+*.pyc

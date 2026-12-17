@@ -1,0 +1,5 @@
+﻿ID,テスト項目 (Mục kiểm tra),前提条件 (Điều kiện tiền đề),確認SQL (Query kiểm tra),期待値 (Kết quả mong đợi),実績 (Kết quả thực tế),判定 (Pass/Fail)
+TC-CUS-01,件数確認: số dòng customers = số customer_code distinct ở nguồn,Đã chạy init_db.py,"SELECT (SELECT COUNT(DISTINCT customer_code) FROM src_order_lines) AS expected_count,
+       (SELECT COUNT(*) FROM customers) AS actual_count;",expected_count = actual_count,,
+TC-XXX-01,,,,,,
+TC-XXX-02,,,,,,
