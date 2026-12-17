@@ -1,0 +1,44 @@
+-- #####################################################################
+--  M1 — branches (支店)                                    ★☆☆☆☆ khởi động
+-- #####################################################################
+--  Kiểu biến đổi: sao chép, bỏ khoảng trắng đệm, chuyển mã bằng CASE,
+--                 đổi định dạng ngày, lọc dữ liệu bị xóa logic.
+--
+--  NGHIỆP VỤ
+--    Hệ thống mới dùng mã chi nhánh 3 chữ cái thay cho mã số 2 chữ số.
+--    Chi nhánh đã đóng cửa (xóa logic) không chuyển sang hệ thống mới.
+--
+--  NGUỒN: old_m_branch
+--
+--  ĐÍCH: branches
+--  ┌──────────────┬─────────┬──────────────────────────────────────────┐
+--  │ Cột          │ Kiểu    │ Quy tắc                                  │
+--  ├──────────────┼─────────┼──────────────────────────────────────────┤
+--  │ branch_code  │ TEXT PK │ '01'→'TKY', '02'→'OSK', '03'→'FKO'       │
+--  │ branch_name  │ TEXT    │ br_name, bỏ khoảng trắng đệm bên phải    │
+--  │ branch_type  │ TEXT    │ br_kbn '1'→'本店', '2'→'支店'            │
+--  │ opened_on    │ TEXT    │ open_ymd 19980401 → '1998-04-01'         │
+--  │ phone        │ TEXT    │ tel, giữ nguyên                          │
+--  └──────────────┴─────────┴──────────────────────────────────────────┘
+--  Phạm vi: chỉ chi nhánh có del_flg = '0'.
+--
+--  CÁC BƯỚC
+--    1. Viết mapping: migration/mapping/M1_branches_mapping.md
+--       (bài này đã có VÍ DỤ MẪU điền sẵn — đọc để biết cách viết mapping)
+--    2. Viết INSERT INTO branches (...) SELECT ... vào giữa >>> và <<<
+--       (không cần DELETE — script tự xóa bảng đích trước khi chạy)
+--    3. Chạy:  python migration/scripts/run_migration.py M1
+--    4. Chấm:  python migration/scripts/check_migration.py M1
+--    5. Viết test case kiểm tra kết quả: migration/test_specs/
+--
+--  GỢI Ý
+--    - Xem dữ liệu: python scripts/run_sql.py --db migration -q "SELECT *, length(br_name) FROM old_m_branch"
+--    - RTRIM(x) bỏ khoảng trắng bên phải.
+--    - substr() dùng được trên số: substr(19980401, 1, 4) → '1998'.
+--    - Nên liệt kê tên cột đích trong INSERT INTO branches (col1, col2, ...)
+--      để không phụ thuộc thứ tự cột của bảng.
+-- #####################################################################
+
+-- >>>
+
+-- <<<

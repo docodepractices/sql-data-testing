@@ -26,7 +26,12 @@
 --   - Ghép nhiều câu SELECT COUNT(*) bằng UNION ALL.
 --   - SELECT 'customers' AS table_name, COUNT(*) FROM customers
 -- >>>
-
+select 'src_order_lines' as table_name, count(*) as row_count from src_order_lines
+union all select 'src_product_master', count(*) from src_product_master
+union all select 'customers', count(*) from customers
+union all select 'products', count(*) from products
+union all select 'orders', count(*) from orders
+union all select 'order_items', count(*) from order_items;
 -- <<<
 
 
@@ -43,7 +48,7 @@
 --   - Có thể dùng 2 scalar subquery: SELECT (SELECT ...) AS a, (SELECT ...) AS b
 --   - Suy nghĩ sau khi làm: nếu 2 số bằng nhau, đã đủ để kết luận PASS chưa?
 -- >>>
-
+select (select count(distinct customer_code) from src_order_lines) as expected_count, (select count(*) from customers) as actual_count;
 -- <<<
 
 
@@ -58,7 +63,7 @@
 --   - Một đơn có nhiều dòng ở nguồn.
 --   - Nhớ áp dụng điều kiện lọc của đặc tả trước khi đếm.
 -- >>>
-
+select (select count(distinct order_no) from src_order_lines where order_status != 'CANCELLED') as expected_count, (select count(*) from orders) as actual_count;
 -- <<<
 
 
@@ -72,7 +77,7 @@
 -- Gợi ý:
 --   - Dùng CTE: WITH e AS (...), a AS (...) SELECT ... FROM e, a
 -- >>>
-
+with e as (select count(*) as expected_count from src_order_lines where order_status <> 'CANCELLED'), a as (select count(*) as actual_count from order_items) select e.expected_count as expected_count, a.actual_count as actual_count, a.actual_count - e.expected_count as diff from a, e;
 -- <<<
 
 
@@ -91,7 +96,7 @@
 --     khác hai cột còn lại? Thử: SELECT typeof(total_amount), COUNT(*)
 --     FROM orders GROUP BY 1
 -- >>>
-
+with s as (select sum(line_amount) as src_total from src_order_lines where order_status <> 'CANCELLED'), i as (select sum (line_amount) as items_total from order_items), o as (select sum(total_amount) as orders_total from orders) select s.src_total, i.items_total, o.orders_total from s, i, o;
 -- <<<
 
 
@@ -104,5 +109,5 @@
 -- Gợi ý:
 --   - So sánh kết quả với Q1.2. Điều gì đang bị che giấu?
 -- >>>
-
+select count(*) as total_rows, count(distinct customer_code) as distinct_codes from customers;
 -- <<<

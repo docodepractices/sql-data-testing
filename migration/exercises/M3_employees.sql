@@ -1,0 +1,42 @@
+-- #####################################################################
+--  M3 — employees (従業員)                                  ★★☆☆☆
+-- #####################################################################
+--  Kiểu biến đổi: sinh mã mới, JOIN master phụ, CASE chuyển mã,
+--                 đổi ngày 和暦 → dương lịch, đảo nghĩa cờ.
+--
+--  NGHIỆP VỤ
+--    Toàn bộ nhân viên được migrate, KỂ CẢ người đã nghỉ (vì doanh số cũ
+--    vẫn tham chiếu tới họ). Mã nhân viên mới có tiền tố 'E'.
+--
+--  NGUỒN: old_staff, old_m_section
+--
+--  ĐÍCH: employees
+--  ┌────────────────┬─────────┬─────────────────────────────────────────────────┐
+--  │ Cột            │ Kiểu    │ Quy tắc                                         │
+--  ├────────────────┼─────────┼─────────────────────────────────────────────────┤
+--  │ employee_code  │ TEXT PK │ 'E' || staff_cd  → 'E0001'                      │
+--  │ employee_name  │ TEXT    │ staff_name, giữ nguyên                          │
+--  │ employee_kana  │ TEXT    │ staff_kana, giữ nguyên                          │
+--  │ branch_code    │ TEXT    │ br_cd → mã mới (như M1)                         │
+--  │ section_name   │ TEXT    │ Tên phòng ban (old_m_section.sec_name)          │
+--  │ position       │ TEXT    │ post_kbn '1'一般 '2'主任 '3'課長 '4'部長        │
+--  │ hired_on       │ TEXT    │ hire_wareki 'H30.04.01' → '2018-04-01'          │
+--  │ is_active      │ INTEGER │ retire_flg '0' → 1, '1' → 0                     │
+--  └────────────────┴─────────┴─────────────────────────────────────────────────┘
+--  Phạm vi: tất cả dòng của old_staff.
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M3 → check_migration.py M3 → test case
+--
+--  GỢI Ý
+--    - Quy đổi 和暦: năm dương lịch = năm gốc của niên hiệu + năm 和暦
+--        S (昭和): 1925 + yy   H (平成): 1988 + yy   R (令和): 2018 + yy
+--      'H30.04.01': niên hiệu = substr(x,1,1), yy = substr(x,2,2),
+--                   MM = substr(x,5,2), DD = substr(x,8,2)
+--    - printf('%04d', số) để năm luôn đủ 4 chữ số.
+--    - Ca biên đáng thử: 'H31.04.01', 'R01.05.07', 'H01.04.01'.
+--    - Viết biểu thức 和暦 cẩn thận — M4 sẽ dùng lại nó.
+-- #####################################################################
+
+-- >>>
+
+-- <<<

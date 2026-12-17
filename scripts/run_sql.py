@@ -6,6 +6,8 @@ Cách dùng:
     python scripts/run_sql.py exercises/level2_missing_extra_rows.sql --block 2.3
                                                            # chỉ chạy bài làm của câu 2.3
     python scripts/run_sql.py -q "SELECT ..." --max 200    # in tối đa 200 dòng (mặc định 50)
+    python scripts/run_sql.py --db migration -q "SELECT * FROM old_item LIMIT 5"
+                                                           # chạy trên DB của phần migration
 
 Giá trị có khoảng trắng ở đầu/cuối hoặc chuỗi rỗng được in kèm dấu nháy, vd: '佐藤　太郎 '.
 """
@@ -37,6 +39,8 @@ def main():
     ap.add_argument("-q", "--query", help="Câu SQL chạy trực tiếp")
     ap.add_argument("--block", help="Chỉ chạy khối bài làm @Q<x.y> trong file bài tập, vd: 2.3")
     ap.add_argument("--max", type=int, default=50, help="Số dòng tối đa in ra (mặc định 50)")
+    ap.add_argument("--db", default="practice",
+                    help="practice (mặc định) | migration | đường dẫn file .db")
     args = ap.parse_args()
 
     if args.query:
@@ -56,7 +60,7 @@ def main():
         ap.print_help()
         return
 
-    conn = connect()
+    conn = connect(db=args.db)
     try:
         for i, sql in enumerate(stmts, 1):
             if len(stmts) > 1:

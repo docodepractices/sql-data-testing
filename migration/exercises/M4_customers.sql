@@ -1,0 +1,53 @@
+-- #####################################################################
+--  M4 — customers (顧客)                                    ★★★★☆
+-- #####################################################################
+--  Kiểu biến đổi: GỘP 3 BẢNG CÙNG CẤU TRÚC THEO CHI NHÁNH (UNION ALL),
+--                 sinh khóa mới khi mã cũ trùng, JOIN 2 master phụ,
+--                 CASE, 和暦 → dương lịch, '' → NULL, đổi định dạng SĐT.
+--
+--  NGHIỆP VỤ
+--    Ở hệ thống cũ, mỗi chi nhánh có bảng khách riêng và tự đánh mã từ
+--    00001 → mã trùng nhau giữa các chi nhánh. Hệ thống mới gộp chung một
+--    bảng, khóa mới = mã chi nhánh mới + '-' + mã cũ. Mã cũ được giữ lại
+--    trong legacy_cust_cd để truy vết. Khách bị xóa logic không migrate.
+--
+--  NGUỒN: old_cust_tky, old_cust_osk, old_cust_fko, old_m_pref, old_m_rank
+--
+--  ĐÍCH: customers
+--  ┌────────────────┬─────────┬─────────────────────────────────────────────────────┐
+--  │ Cột            │ Kiểu    │ Quy tắc                                             │
+--  ├────────────────┼─────────┼─────────────────────────────────────────────────────┤
+--  │ customer_id    │ TEXT PK │ branch_code || '-' || cust_cd  → 'TKY-00001'        │
+--  │ branch_code    │ TEXT    │ old_cust_tky→'TKY', _osk→'OSK', _fko→'FKO'          │
+--  │ legacy_cust_cd │ TEXT    │ cust_cd                                             │
+--  │ customer_name  │ TEXT    │ cust_name, bỏ khoảng trắng ĐỆM bên phải             │
+--  │ customer_kana  │ TEXT    │ cust_kana, bỏ khoảng trắng đệm bên phải             │
+--  │ gender         │ TEXT    │ sex_kbn '1'→'M', '2'→'F', còn lại→'U'               │
+--  │ birth_date     │ TEXT    │ birth_wareki → 'YYYY-MM-DD'; '' → NULL              │
+--  │ prefecture     │ TEXT    │ Tên tỉnh (old_m_pref.pref_name)                     │
+--  │ address        │ TEXT    │ addr, giữ nguyên                                    │
+--  │ phone          │ TEXT    │ tel '09012345678' → '090-1234-5678'; '' → NULL      │
+--  │ rank_name      │ TEXT    │ Tên hạng (old_m_rank.rank_name)                     │
+--  │ registered_on  │ TEXT    │ entry_ymd → 'YYYY-MM-DD'                            │
+--  └────────────────┴─────────┴─────────────────────────────────────────────────────┘
+--  Phạm vi: dòng có del_flg = '0' của cả 3 bảng.
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M4 → check_migration.py M4 → test case
+--
+--  GỢI Ý
+--    - Chi nhánh không phải là một cột — nó nằm ở TÊN BẢNG:
+--        WITH all_cust AS (
+--            SELECT 'TKY' AS branch_code, * FROM old_cust_tky
+--            UNION ALL ...
+--        )
+--    - Cú pháp INSERT INTO t (...) WITH x AS (...) SELECT ... dùng được trong SQLite.
+--    - Tên dạng '佐藤　太郎' + khoảng trắng đệm. Chỉ bỏ khoảng trắng NỬA GÓC ở
+--      cuối; khoảng trắng TOÀN GÓC (全角) giữa họ và tên là dữ liệu thật → giữ.
+--      RTRIM(x) mặc định chỉ bỏ ' ' nên dùng được ngay.
+--    - Ca biên 和暦: 'S64.01.05' (ngày cuối cùng của 昭和), 'H01.01.08'.
+--    - Trước khi viết, tự hỏi: số dòng kỳ vọng = ? (tính từ 3 bảng nguồn)
+-- #####################################################################
+
+-- >>>
+
+-- <<<

@@ -1,4 +1,6 @@
 db/practice.db
 db/practice.db-journal
+migration/db/migration.db
+migration/db/migration.db-journal
 __pycache__/
 *.pyc

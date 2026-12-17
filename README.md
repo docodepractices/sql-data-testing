@@ -6,6 +6,7 @@ Bảng đích **có lỗi** được cài sẵn. Nhiệm vụ của bạn là d�
 - Không cần cài server: dùng **SQLite**, script **Python chỉ dùng thư viện chuẩn**.
 - 6 level, 39 câu bài tập, có **tự chấm** và gợi ý khi làm sai.
 - Có template **test spec** (テスト仕様書) với tên cột tiếng Nhật.
+- **Phần 6, luyện tự làm migration:** từ hệ thống cũ 19 bảng sang hệ thống mới 8 bảng. Bạn tự viết mapping (移行定義書), SQL biến đổi và test case. Xem [migration/README.md](migration/README.md).
 
 ---
 
@@ -53,6 +54,7 @@ sql-data-testing/
 │   ├── ...
 │   └── level6_advanced.sql
 ├── test_specs/                ← test spec: template, ví dụ mẫu, khung để tự viết
+├── migration/                 ← PHẦN 6: luyện biến đổi dữ liệu (có README riêng)
 └── answers/                   ← ⚠️ ĐÁP ÁN — đừng mở trước khi làm
 ```
 

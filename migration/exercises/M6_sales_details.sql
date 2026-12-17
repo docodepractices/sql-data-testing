@@ -1,0 +1,39 @@
+-- #####################################################################
+--  M6 — sales_details (売上明細)                            ★★★☆☆
+-- #####################################################################
+--  Kiểu biến đổi: gộp theo năm, tách bảng (phần chi tiết), đánh lại số
+--                 dòng bằng window function, đổi định dạng số.
+--
+--  NGHIỆP VỤ
+--    Phần chi tiết của phiếu bán. Số dòng cũ (gyo_no) tăng theo bước 10 và
+--    có thể bị nhảy số; hệ thống mới đánh lại liên tục 1, 2, 3... theo đúng
+--    thứ tự gyo_no. Đơn giá lấy giá LÚC BÁN (tanka), không lấy giá master.
+--
+--  NGUỒN: old_sales_2022, old_sales_2023, old_sales_2024
+--
+--  ĐÍCH: sales_details
+--  ┌──────────────┬─────────┬────────────────────────────────────────────────────┐
+--  │ Cột          │ Kiểu    │ Quy tắc                                            │
+--  ├──────────────┼─────────┼────────────────────────────────────────────────────┤
+--  │ sales_no     │ TEXT    │ Như M5: '2023-000012'                              │
+--  │ line_no      │ INTEGER │ 1, 2, 3... theo thứ tự gyo_no tăng dần trong phiếu │
+--  │ product_code │ TEXT    │ item_cd, bỏ khoảng trắng đệm                       │
+--  │ quantity     │ INTEGER │ qty                                                │
+--  │ unit_price   │ INTEGER │ tanka '1,280' → 1280                               │
+--  │ amount       │ INTEGER │ kingaku '2,560' → 2560                             │
+--  └──────────────┴─────────┴────────────────────────────────────────────────────┘
+--  Khóa: (sales_no, line_no). Phạm vi: dòng của phiếu có cancel_flg = '0'.
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M6 → check_migration.py M6 → test case
+--
+--  GỢI Ý
+--    - ROW_NUMBER() OVER (PARTITION BY ... ORDER BY gyo_no)
+--    - Tại sao không dùng gyo_no / 10? Thử:
+--        SELECT den_no, group_concat(gyo_no) FROM old_sales_2023 GROUP BY den_no
+--    - Test gợi ý sau khi chạy: header.total_amount = SUM(details.amount)?
+--      (Chạy M5 và M6 vào migration.db rồi viết query đối chiếu.)
+-- #####################################################################
+
+-- >>>
+
+-- <<<

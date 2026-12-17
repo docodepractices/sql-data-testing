@@ -1,0 +1,45 @@
+-- #####################################################################
+--  M7 — sales_targets (売上目標)                            ★★★★☆
+-- #####################################################################
+--  Kiểu biến đổi: UNPIVOT (12 cột tháng → 12 dòng), quy đổi năm tài chính
+--                 (年度) sang tháng dương lịch, đổi đơn vị (千円 → 円),
+--                 phân biệt NULL và 0.
+--
+--  NGHIỆP VỤ
+--    Bảng cũ lưu chỉ tiêu theo dạng "ngang": 1 dòng / nhân viên / 年度, 12 cột
+--    tháng. Hệ thống mới lưu dạng "dọc": 1 dòng / nhân viên / tháng, để dễ
+--    so sánh với doanh số thực tế theo tháng.
+--    年度 của công ty bắt đầu từ tháng 4: tgt_m01 = tháng 4 năm nendo,
+--    tgt_m09 = tháng 12 năm nendo, tgt_m10..tgt_m12 = tháng 1..3 năm nendo+1.
+--
+--  NGUỒN: old_target_monthly
+--
+--  ĐÍCH: sales_targets
+--  ┌────────────────┬─────────┬────────────────────────────────────────────────┐
+--  │ Cột            │ Kiểu    │ Quy tắc                                        │
+--  ├────────────────┼─────────┼────────────────────────────────────────────────┤
+--  │ employee_code  │ TEXT    │ 'E' || staff_cd                                │
+--  │ target_month   │ TEXT    │ 'YYYY-MM' (tháng DƯƠNG LỊCH, xem quy tắc 年度) │
+--  │ target_amount  │ INTEGER │ giá trị tháng × 1000 (千円 → 円)               │
+--  └────────────────┴─────────┴────────────────────────────────────────────────┘
+--  Khóa: (employee_code, target_month).
+--  Phạm vi: chỉ tạo dòng cho tháng có giá trị KHÔNG NULL. Giá trị 0 vẫn tạo dòng.
+--
+--  Ví dụ: staff_cd '0001', nendo 2023, tgt_m01 = 3400, tgt_m10 = 3900
+--         → ('E0001', '2023-04', 3400000), ('E0001', '2024-01', 3900000)
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M7 → check_migration.py M7 → test case
+--
+--  GỢI Ý
+--    - Cách 1: 12 câu SELECT nối bằng UNION ALL (dài nhưng dễ hiểu).
+--    - Cách 2: CROSS JOIN với bảng số 1..12 rồi CASE chọn cột:
+--        WITH m(n) AS (VALUES (1),(2),...,(12))
+--      Thử viết cả 2 cách — cách nào dễ viết mapping và dễ test hơn?
+--    - Tháng dương lịch từ n (1..12): thử lập bảng n → tháng trước khi viết
+--      công thức. Gợi ý: phép chia lấy dư %.
+--    - Kiểm tra sau khi chạy: số dòng = số ô KHÔNG NULL trong 12 cột.
+-- #####################################################################
+
+-- >>>
+
+-- <<<

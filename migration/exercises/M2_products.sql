@@ -1,0 +1,48 @@
+-- #####################################################################
+--  M2 — products (商品)                                    ★★☆☆☆
+-- #####################################################################
+--  Kiểu biến đổi: gộp master con bằng JOIN (phi chuẩn hóa tên nhóm),
+--                 đổi định dạng số ('1,280' → 1280), CASE, ngày có giá trị
+--                 đặc biệt (0 = không có).
+--
+--  NGHIỆP VỤ
+--    Hệ thống mới không có bảng 大分類 / 中分類 riêng. Tên nhóm được lưu
+--    trực tiếp trong products. Sản phẩm bị xóa logic không migrate;
+--    sản phẩm đã ngừng bán VẪN migrate (vì còn lịch sử bán hàng).
+--
+--  NGUỒN: old_item, old_m_category_l, old_m_category_m
+--
+--  ĐÍCH: products
+--  ┌──────────────────┬─────────┬──────────────────────────────────────────────┐
+--  │ Cột              │ Kiểu    │ Quy tắc                                      │
+--  ├──────────────────┼─────────┼──────────────────────────────────────────────┤
+--  │ product_code     │ TEXT PK │ item_cd, bỏ khoảng trắng đệm                 │
+--  │ product_name     │ TEXT    │ item_name, bỏ khoảng trắng đệm               │
+--  │ category_l       │ TEXT    │ Tên 大分類 (old_m_category_l.cat_l_name)     │
+--  │ category_m       │ TEXT    │ Tên 中分類 (old_m_category_m.cat_m_name)     │
+--  │ unit_price       │ INTEGER │ price '1,280' → 1280                         │
+--  │ tax_rate         │ REAL    │ tax_kbn '1'→0.10, '2'→0.08                   │
+--  │ is_discontinued  │ INTEGER │ sale_end_ymd = 0 → 0, khác 0 → 1             │
+--  │ discontinued_on  │ TEXT    │ sale_end_ymd → 'YYYY-MM-DD'; = 0 → NULL      │
+--  └──────────────────┴─────────┴──────────────────────────────────────────────┘
+--  Phạm vi: old_item có del_flg = '0'.
+--
+--  CÁC BƯỚC
+--    1. Mapping  : migration/mapping/M2_products_mapping.md (copy từ TEMPLATE)
+--    2. SQL      : viết giữa >>> và <<<
+--    3. Chạy     : python migration/scripts/run_migration.py M2
+--    4. Chấm     : python migration/scripts/check_migration.py M2
+--    5. Test case: migration/test_specs/
+--
+--  GỢI Ý
+--    - Đọc kỹ ghi chú về 中分類 trong docs/legacy_system.md. Thử:
+--        SELECT cat_m_cd, COUNT(*) FROM old_m_category_m GROUP BY 1
+--    - REPLACE(x, ',', '') rồi CAST(... AS INTEGER).
+--    - Sau khi chạy, kiểm tra: SELECT typeof(unit_price), COUNT(*) FROM products GROUP BY 1
+--    - Số dòng đích nên bằng bao nhiêu? Tính trước bằng SQL trên nguồn —
+--      đó chính là 期待値 cho test case 件数.
+-- #####################################################################
+
+-- >>>
+
+-- <<<

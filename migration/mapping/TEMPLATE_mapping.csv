@@ -1,0 +1,6 @@
+﻿No,移行元テーブル (Bảng nguồn),移行元項目 (Cột nguồn),変換ルール (Quy tắc biến đổi),移行先テーブル (Bảng đích),移行先項目 (Cột đích),備考 (Ghi chú)
+1,old_m_branch,br_cd,"コード変換: '01'→'TKY', '02'→'OSK', '03'→'FKO'",branches,branch_code,Khóa chính
+2,old_m_branch,br_name,RTRIM (bỏ khoảng trắng đệm bên phải),branches,branch_name,Nguồn CHAR(20)
+3,,,,,,
+4,,,,,,
+5,,,,,,

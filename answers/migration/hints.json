@@ -1,0 +1,72 @@
+{
+  "M1": {
+    "_extra": "Nguồn có chi nhánh đã bị xóa logic. Đọc lại quy tắc phạm vi trong đề.",
+    "_missing": "branch_code phải là mã mới ('TKY'...), không phải mã cũ '01'.",
+    "branch_name": "br_name là CHAR(20) — có khoảng trắng đệm bên phải. Thử length(br_name).",
+    "branch_type": "Dùng CASE để đổi br_kbn sang '本店' / '支店'.",
+    "opened_on": "open_ymd là INTEGER 19980401. substr() dùng được trên số; ghép thành 'YYYY-MM-DD'."
+  },
+  "M2": {
+    "_dup": "Nếu bị trùng: 中分類 có khóa phức hợp (cat_l_cd, cat_m_cd) — JOIN chỉ theo cat_m_cd sẽ nhân dòng.",
+    "_extra": "Sản phẩm bị xóa logic (del_flg = '1') không được migrate.",
+    "_missing": "product_code phải bỏ khoảng trắng đệm của CHAR(8).",
+    "product_name": "item_name là CHAR(40), có khoảng trắng đệm bên phải.",
+    "category_m": "JOIN old_m_category_m phải theo CẢ cat_l_cd và cat_m_cd.",
+    "unit_price": "price là TEXT '1,280'. Bỏ dấu phẩy rồi CAST sang INTEGER — giá trị phải có typeof 'integer'.",
+    "tax_rate": "'1' → 0.10, '2' → 0.08 (số thực, không phải chuỗi).",
+    "is_discontinued": "sale_end_ymd = 0 nghĩa là vẫn đang bán.",
+    "discontinued_on": "Khi sale_end_ymd = 0 phải là NULL, không phải '0' hay '0000-00-00'."
+  },
+  "M3": {
+    "_missing": "employee_code = 'E' || staff_cd. Nhân viên đã nghỉ vẫn được migrate.",
+    "branch_code": "Đổi br_cd sang mã mới như M1.",
+    "section_name": "JOIN old_m_section để lấy tên phòng ban.",
+    "position": "Xem bảng mã 役職区分 trong docs/legacy_system.md.",
+    "hired_on": "和暦: S = 1925 + năm, H = 1988 + năm, R = 2018 + năm. Năm phải đủ 4 chữ số (printf('%04d', ...)).",
+    "is_active": "retire_flg '0' (đang làm) → 1, '1' (đã nghỉ) → 0 — chú ý chiều ngược nhau."
+  },
+  "M4": {
+    "_extra": "Khách bị xóa logic không được migrate.",
+    "_dup": "Nếu trùng: cust_cd lặp lại giữa 3 chi nhánh — khóa mới phải ghép mã chi nhánh.",
+    "_missing": "customer_id = mã chi nhánh mới || '-' || cust_cd, vd 'TKY-00001'. Nhớ gộp đủ 3 bảng.",
+    "branch_code": "Bảng khách không có cột chi nhánh — chi nhánh nằm ở TÊN BẢNG. Thêm cột hằng khi UNION ALL.",
+    "customer_name": "CHAR(20) có khoảng trắng đệm. Chỉ bỏ khoảng trắng ASCII bên phải; khoảng trắng 全角 giữa họ và tên phải giữ.",
+    "customer_kana": "Giống customer_name.",
+    "gender": "'1' → 'M', '2' → 'F', còn lại → 'U'.",
+    "birth_date": "'' → NULL. 和暦 S/H/R như M3. Kiểm tra các ca biên S64 và H01.",
+    "prefecture": "JOIN old_m_pref lấy tên tỉnh.",
+    "phone": "'' → NULL. 11 chữ số → 'NNN-NNNN-NNNN'.",
+    "rank_name": "JOIN old_m_rank.",
+    "registered_on": "entry_ymd INTEGER → 'YYYY-MM-DD'."
+  },
+  "M5": {
+    "_extra": "Phiếu bị hủy (cancel_flg = '1') không được migrate.",
+    "_dup": "Header phải là 1 dòng / phiếu: GROUP BY theo phiếu. den_no lặp lại giữa các năm.",
+    "_missing": "sales_no = năm || '-' || den_no 6 chữ số, vd '2023-000012'. Gộp đủ 3 năm.",
+    "sales_date": "den_ymd INTEGER → 'YYYY-MM-DD'.",
+    "branch_code": "Đổi br_cd sang mã mới.",
+    "customer_id": "Phải khớp khóa của customers: mã chi nhánh mới || '-' || cust_cd.",
+    "employee_code": "'E' || staff_cd.",
+    "payment_method": "'1' CASH, '2' CARD, '3' BANK.",
+    "total_amount": "Tổng kingaku của các dòng trong phiếu (sau khi đổi '2,560' → 2560)."
+  },
+  "M6": {
+    "_extra": "Dòng của phiếu bị hủy không được migrate.",
+    "_missing": "line_no phải đánh lại 1, 2, 3... theo thứ tự gyo_no trong từng phiếu (ROW_NUMBER).",
+    "_dup": "PARTITION BY phải theo cả năm và den_no.",
+    "line_no": "ROW_NUMBER() OVER (PARTITION BY năm, den_no ORDER BY gyo_no). Không dùng gyo_no / 10 vì gyo_no có thể nhảy số.",
+    "product_code": "item_cd là CHAR(8), cần bỏ khoảng trắng đệm.",
+    "unit_price": "tanka là TEXT có dấu phẩy. Lấy giá LÚC BÁN, không lấy giá master.",
+    "amount": "kingaku là TEXT có dấu phẩy."
+  },
+  "M7": {
+    "_extra": "Tháng có giá trị NULL = chưa đặt chỉ tiêu → không tạo dòng. Giá trị 0 vẫn phải tạo dòng.",
+    "_missing": "target_month là tháng dương lịch: 年度 2023 gồm 2023-04 … 2024-03. tgt_m01 = tháng 4.",
+    "target_amount": "Đơn vị nguồn là 千円 → nhân 1000."
+  },
+  "M8": {
+    "_extra": "Chỉ tạo tồn kho cho sản phẩm được migrate (không bị xóa logic); qty NULL = chi nhánh không kinh doanh → không tạo dòng.",
+    "_missing": "Unpivot 3 cột qty_tky / qty_osk / qty_fko thành 3 dòng với branch_code 'TKY' / 'OSK' / 'FKO'. Số lượng 0 vẫn giữ.",
+    "updated_on": "upd_ymd INTEGER → 'YYYY-MM-DD'."
+  }
+}

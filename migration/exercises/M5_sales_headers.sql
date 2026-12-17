@@ -1,0 +1,46 @@
+-- #####################################################################
+--  M5 — sales_headers (売上ヘッダ)                          ★★★★☆
+-- #####################################################################
+--  Kiểu biến đổi: GỘP 3 BẢNG THEO NĂM, TÁCH BẢNG ĐỂ CHUẨN HÓA (lấy phần
+--                 header từ bảng chi tiết phi chuẩn hóa), GROUP BY + SUM,
+--                 sinh khóa mới, tra khóa mới của bảng khác.
+--
+--  NGHIỆP VỤ
+--    Bảng doanh số cũ lưu mỗi dòng sản phẩm kèm lặp lại thông tin phiếu.
+--    Hệ thống mới tách thành header (1 dòng / phiếu) và details (M6).
+--    Số phiếu cũ đánh lại từ 1 mỗi năm → số phiếu mới ghép thêm năm.
+--    Phiếu bị hủy không migrate.
+--
+--  NGUỒN: old_sales_2022, old_sales_2023, old_sales_2024
+--
+--  ĐÍCH: sales_headers
+--  ┌────────────────┬─────────┬──────────────────────────────────────────────────────┐
+--  │ Cột            │ Kiểu    │ Quy tắc                                              │
+--  ├────────────────┼─────────┼──────────────────────────────────────────────────────┤
+--  │ sales_no       │ TEXT PK │ <năm của bảng> || '-' || den_no 6 chữ số             │
+--  │                │         │   old_sales_2023, den_no 12 → '2023-000012'          │
+--  │ sales_date     │ TEXT    │ den_ymd → 'YYYY-MM-DD'                               │
+--  │ branch_code    │ TEXT    │ br_cd → mã mới                                       │
+--  │ customer_id    │ TEXT    │ Khóa của customers: <mã chi nhánh mới>-<cust_cd>     │
+--  │ employee_code  │ TEXT    │ 'E' || staff_cd                                      │
+--  │ payment_method │ TEXT    │ pay_kbn '1'→'CASH', '2'→'CARD', '3'→'BANK'           │
+--  │ total_amount   │ INTEGER │ Tổng kingaku (đã đổi sang số) của các dòng trong phiếu│
+--  └────────────────┴─────────┴──────────────────────────────────────────────────────┘
+--  Phạm vi: phiếu có cancel_flg = '0'. 1 phiếu = 1 dòng.
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M5 → check_migration.py M5 → test case
+--  (Khi chấm, customers / employees... được nạp sẵn bằng đáp án — nếu muốn
+--   bạn có thể JOIN với chúng, nhưng chỉ cần bảng nguồn là đủ.)
+--
+--  GỢI Ý
+--    - WITH lines AS (SELECT 2022 AS yr, * FROM old_sales_2022 UNION ALL ...)
+--    - GROUP BY theo những cột nào để được đúng 1 dòng / phiếu?
+--      (Thông tin phiếu lặp lại ở mọi dòng — đặc tả nói như vậy. Bạn có
+--       nên kiểm chứng điều đó bằng SQL trước khi tin không?)
+--    - printf('%06d', den_no) → '000012'.
+--    - Số dòng kỳ vọng = số phiếu không hủy của 3 năm.
+-- #####################################################################
+
+-- >>>
+
+-- <<<

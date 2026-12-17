@@ -1,0 +1,40 @@
+-- #####################################################################
+--  M8 — inventory (在庫)                                    ★★★☆☆
+-- #####################################################################
+--  Kiểu biến đổi: UNPIVOT theo chi nhánh (3 cột → 3 dòng), lọc theo kết
+--                 quả của bảng khác (chỉ sản phẩm được migrate).
+--
+--  NGHIỆP VỤ
+--    Bảng tồn kho cũ có 1 cột cho mỗi chi nhánh — mỗi lần mở chi nhánh mới
+--    phải thêm cột. Hệ thống mới lưu 1 dòng / sản phẩm / chi nhánh.
+--    NULL nghĩa là chi nhánh không kinh doanh sản phẩm đó → không tạo dòng.
+--    0 nghĩa là đang hết hàng → vẫn tạo dòng.
+--    Tồn kho của sản phẩm bị xóa logic (không được migrate ở M2) bị bỏ qua.
+--
+--  NGUỒN: old_stock, old_item
+--
+--  ĐÍCH: inventory
+--  ┌──────────────┬─────────┬──────────────────────────────────────────────────┐
+--  │ Cột          │ Kiểu    │ Quy tắc                                          │
+--  ├──────────────┼─────────┼──────────────────────────────────────────────────┤
+--  │ product_code │ TEXT    │ item_cd, bỏ khoảng trắng đệm                     │
+--  │ branch_code  │ TEXT    │ qty_tky→'TKY', qty_osk→'OSK', qty_fko→'FKO'      │
+--  │ quantity     │ INTEGER │ Giá trị cột tương ứng                            │
+--  │ updated_on   │ TEXT    │ upd_ymd → 'YYYY-MM-DD'                           │
+--  └──────────────┴─────────┴──────────────────────────────────────────────────┘
+--  Khóa: (product_code, branch_code).
+--  Phạm vi: sản phẩm có old_item.del_flg = '0' và ô số lượng KHÔNG NULL.
+--
+--  CÁC BƯỚC: mapping → SQL → run_migration.py M8 → check_migration.py M8 → test case
+--
+--  GỢI Ý
+--    - So sánh với M7: cùng là unpivot, nhưng tên chi nhánh nằm ở TÊN CỘT.
+--    - Mapping cho bảng unpivot: 1 cột đích (quantity) có 3 cột nguồn —
+--      viết mapping thế nào cho rõ?
+--    - Test gợi ý: với mỗi chi nhánh, SUM(quantity) ở đích = SUM(qty_xxx)
+--      ở nguồn (chỉ tính sản phẩm được migrate).
+-- #####################################################################
+
+-- >>>
+
+-- <<<

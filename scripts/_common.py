@@ -28,12 +28,22 @@ def setup_stdout():
             s.reconfigure(encoding="utf-8")
 
 
-def connect(readonly=False):
-    if not DB_PATH.exists():
-        sys.exit("Chưa có database. Hãy chạy trước:  python scripts/init_db.py")
+MIGRATION_DB_PATH = ROOT / "migration" / "db" / "migration.db"
+
+
+def connect(readonly=False, db=None):
+    """db: None/'practice' = db/practice.db, 'migration' = migration/db/migration.db, hoặc đường dẫn file."""
+    if db in (None, "practice"):
+        path, init = DB_PATH, "python scripts/init_db.py"
+    elif db == "migration":
+        path, init = MIGRATION_DB_PATH, "python migration/scripts/init_migration_db.py"
+    else:
+        path, init = Path(db), None
+    if not path.exists():
+        sys.exit(f"Chưa có database {path}." + (f" Hãy chạy trước:  {init}" if init else ""))
     if readonly:
-        return sqlite3.connect(DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)
-    return sqlite3.connect(DB_PATH)
+        return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    return sqlite3.connect(path)
 
 
 def _strip_sql(sql):
